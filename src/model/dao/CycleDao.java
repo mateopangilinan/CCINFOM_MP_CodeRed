@@ -29,7 +29,11 @@ public final class CycleDao {
         try (var p =
                         Jdbc.statement(
                                 c,
-                                "SELECT * FROM cycles WHERE cycle_id=? AND (?=0 OR user_id=?)",
+                                """
+                                SELECT *
+                                FROM cycles
+                                WHERE cycle_id = ? AND (? = 0 OR user_id = ?)
+                                """,
                                 id,
                                 scope,
                                 scope);
@@ -49,9 +53,15 @@ public final class CycleDao {
         try (var p =
                         Jdbc.statement(
                                 c,
-                                "SELECT * FROM cycles WHERE (?=0 OR user_id=?) AND (? IS NULL OR"
-                                    + " user_id=?) AND (? IS NULL OR start_date>=?) AND (? IS NULL"
-                                    + " OR start_date<?) ORDER BY start_date,cycle_id",
+                                """
+                                SELECT *
+                                FROM cycles
+                                WHERE (? = 0 OR user_id = ?)
+                                    AND (? IS NULL OR user_id = ?)
+                                    AND (? IS NULL OR start_date >= ?)
+                                    AND (? IS NULL OR start_date < ?)
+                                ORDER BY start_date, cycle_id
+                                """,
                                 scope,
                                 scope,
                                 owner,
@@ -72,8 +82,10 @@ public final class CycleDao {
         try (var p =
                 Jdbc.statement(
                         c,
-                        "INSERT INTO cycles(user_id,start_date,period_end_date,notes)"
-                                + " VALUES(?,?,?,?)",
+                        """
+                        INSERT INTO cycles (user_id, start_date, period_end_date, notes)
+                        VALUES (?, ?, ?, ?)
+                        """,
                         owner,
                         start,
                         end,
@@ -89,8 +101,11 @@ public final class CycleDao {
         try (var p =
                 Jdbc.statement(
                         c,
-                        "UPDATE cycles SET start_date=?,period_end_date=?,notes=? WHERE cycle_id=?"
-                                + " AND (?=0 OR user_id=?)",
+                        """
+                        UPDATE cycles
+                        SET start_date = ?, period_end_date = ?, notes = ?
+                        WHERE cycle_id = ? AND (? = 0 OR user_id = ?)
+                        """,
                         start,
                         end,
                         notes,
@@ -106,7 +121,10 @@ public final class CycleDao {
         try (var p =
                 Jdbc.statement(
                         c,
-                        "DELETE FROM cycles WHERE cycle_id=? AND (?=0 OR user_id=?)",
+                        """
+                        DELETE FROM cycles
+                        WHERE cycle_id = ? AND (? = 0 OR user_id = ?)
+                        """,
                         id,
                         scope,
                         scope)) {
@@ -119,7 +137,11 @@ public final class CycleDao {
         try (var p =
                 Jdbc.statement(
                         c,
-                        "UPDATE cycles SET cycle_length=? WHERE cycle_id=? AND user_id=?",
+                        """
+                        UPDATE cycles
+                        SET cycle_length = ?
+                        WHERE cycle_id = ? AND user_id = ?
+                        """,
                         length,
                         id,
                         owner)) {

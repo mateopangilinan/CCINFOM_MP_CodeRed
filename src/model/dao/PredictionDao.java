@@ -30,8 +30,11 @@ public final class PredictionDao {
         try (var p =
                         Jdbc.statement(
                                 c,
-                                "SELECT * FROM cycle_predictions WHERE prediction_id=? AND (?=0 OR"
-                                        + " user_id=?)",
+                                """
+                                SELECT *
+                                FROM cycle_predictions
+                                WHERE prediction_id = ? AND (? = 0 OR user_id = ?)
+                                """,
                                 id,
                                 scope,
                                 scope);
@@ -52,10 +55,15 @@ public final class PredictionDao {
         try (var p =
                         Jdbc.statement(
                                 c,
-                                "SELECT * FROM cycle_predictions WHERE (?=0 OR user_id=?) AND (? IS"
-                                    + " NULL OR user_id=?) AND (? IS NULL OR prediction_date>=?)"
-                                    + " AND (? IS NULL OR prediction_date<?) ORDER BY"
-                                    + " prediction_date,prediction_id",
+                                """
+                                SELECT *
+                                FROM cycle_predictions
+                                WHERE (? = 0 OR user_id = ?)
+                                    AND (? IS NULL OR user_id = ?)
+                                    AND (? IS NULL OR prediction_date >= ?)
+                                    AND (? IS NULL OR prediction_date < ?)
+                                ORDER BY prediction_date, prediction_id
+                                """,
                                 scope,
                                 scope,
                                 owner,
@@ -75,9 +83,17 @@ public final class PredictionDao {
         try (var p =
                 Jdbc.statement(
                         c,
-                        "INSERT INTO"
-                            + " cycle_predictions(user_id,prediction_date,predicted_period_start,predicted_period_end,prediction_method,confidence_range)"
-                            + " VALUES(?,?,?,?,?,?)",
+                        """
+                        INSERT INTO cycle_predictions (
+                            user_id,
+                            prediction_date,
+                            predicted_period_start,
+                            predicted_period_end,
+                            prediction_method,
+                            confidence_range
+                        )
+                        VALUES (?, ?, ?, ?, ?, ?)
+                        """,
                         v.userId(),
                         v.date(),
                         v.start(),
@@ -94,9 +110,15 @@ public final class PredictionDao {
         try (var p =
                 Jdbc.statement(
                         c,
-                        "UPDATE cycle_predictions SET"
-                            + " predicted_period_start=?,predicted_period_end=?,confidence_range=?,prediction_method='Manual"
-                            + " estimate' WHERE prediction_id=? AND (?=0 OR user_id=?)",
+                        """
+                        UPDATE cycle_predictions
+                        SET
+                            predicted_period_start = ?,
+                            predicted_period_end = ?,
+                            confidence_range = ?,
+                            prediction_method = 'Manual estimate'
+                        WHERE prediction_id = ? AND (? = 0 OR user_id = ?)
+                        """,
                         start,
                         end,
                         range,
@@ -112,8 +134,10 @@ public final class PredictionDao {
         try (var p =
                 Jdbc.statement(
                         c,
-                        "DELETE FROM cycle_predictions WHERE prediction_id=? AND (?=0 OR"
-                                + " user_id=?)",
+                        """
+                        DELETE FROM cycle_predictions
+                        WHERE prediction_id = ? AND (? = 0 OR user_id = ?)
+                        """,
                         id,
                         scope,
                         scope)) {
@@ -126,10 +150,19 @@ public final class PredictionDao {
         try (var p =
                         Jdbc.statement(
                                 c,
-                                "SELECT * FROM cycle_predictions WHERE user_id=? AND"
-                                        + " prediction_date=? AND predicted_period_start=? AND"
-                                        + " predicted_period_end=? AND prediction_method=? AND"
-                                        + " confidence_range=? ORDER BY prediction_id LIMIT 1",
+                                """
+                                SELECT *
+                                FROM cycle_predictions
+                                WHERE user_id = ?
+                                    AND prediction_date = ?
+                                    AND predicted_period_start = ?
+                                    AND predicted_period_end = ?
+                                    AND prediction_method = ?
+                                    AND confidence_range = ?
+                                ORDER BY prediction_id
+                                LIMIT
+                                    1
+                                """,
                                 v.userId(),
                                 v.date(),
                                 v.start(),

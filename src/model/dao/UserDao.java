@@ -1,10 +1,11 @@
 package model.dao;
 
+import model.entity.*;
+
 import java.math.BigDecimal;
 import java.sql.*;
 import java.time.LocalDate;
 import java.util.*;
-import model.entity.*;
 
 /**
  * UserDao.java
@@ -15,7 +16,15 @@ import model.entity.*;
  */
 public final class UserDao {
     private static final String COLUMNS =
-            "user_id,name,email,avg_cycle_length,avg_period_length,created_at,role";
+            """
+                user_id,
+                name,
+                email,
+                avg_cycle_length,
+                avg_period_length,
+                created_at,
+                role
+            """;
 
     // Convert one database row into an entity, preserving optional values as null.
     private User read(ResultSet r) throws SQLException {
@@ -31,7 +40,16 @@ public final class UserDao {
 
     // Find an account by normalized email for the login service.
     public User byEmail(Connection c, String email) throws SQLException {
-        try (var p = Jdbc.statement(c, "SELECT " + COLUMNS + " FROM users WHERE email=?", email);
+        try (var p =
+                        Jdbc.statement(
+                                c,
+                                "SELECT\n"
+                                        + COLUMNS
+                                        + """
+                                        FROM users
+                                        WHERE email = ?
+                                        """,
+                                email);
                 var r = p.executeQuery()) {
             if (r.next()) {
                 return read(r);
@@ -43,7 +61,15 @@ public final class UserDao {
 
     // Read the stored hash only for password checks; it is never part of a User entity.
     public String password(Connection c, int id) throws SQLException {
-        try (var p = Jdbc.statement(c, "SELECT password FROM users WHERE user_id=?", id);
+        try (var p =
+                        Jdbc.statement(
+                                c,
+                                """
+                                SELECT password
+                                FROM users
+                                WHERE user_id = ?
+                                """,
+                                id);
                 var r = p.executeQuery()) {
             if (r.next()) {
                 return r.getString(1);
@@ -58,9 +84,12 @@ public final class UserDao {
         try (var p =
                         Jdbc.statement(
                                 c,
-                                "SELECT "
+                                "SELECT\n"
                                         + COLUMNS
-                                        + " FROM users WHERE user_id=? AND (?=0 OR user_id=?)",
+                                        + """
+                                        FROM users
+                                        WHERE user_id = ? AND (? = 0 OR user_id = ?)
+                                        """,
                                 id,
                                 scope,
                                 scope);
@@ -80,11 +109,16 @@ public final class UserDao {
         try (var p =
                         Jdbc.statement(
                                 c,
-                                "SELECT "
+                                "SELECT\n"
                                         + COLUMNS
-                                        + " FROM users WHERE (?=0 OR user_id=?) AND (? IS NULL OR"
-                                        + " user_id=?) AND (? IS NULL OR created_at>=?) AND (? IS"
-                                        + " NULL OR created_at<?) ORDER BY user_id",
+                                        + """
+                                        FROM users
+                                        WHERE (? = 0 OR user_id = ?)
+                                            AND (? IS NULL OR user_id = ?)
+                                            AND (? IS NULL OR created_at >= ?)
+                                            AND (? IS NULL OR created_at < ?)
+                                        ORDER BY user_id
+                                        """,
                                 scope,
                                 scope,
                                 owner,
@@ -106,7 +140,10 @@ public final class UserDao {
         try (var p =
                 Jdbc.statement(
                         c,
-                        "INSERT INTO users(name,email,password,role,created_at) VALUES(?,?,?,?,?)",
+                        """
+                        INSERT INTO users (name, email, password, role, created_at)
+                        VALUES (?, ?, ?, ?, ?)
+                        """,
                         name,
                         email,
                         hash,
@@ -123,8 +160,11 @@ public final class UserDao {
         try (var p =
                 Jdbc.statement(
                         c,
-                        "UPDATE users SET name=?,email=?,role=?,password=COALESCE(?,password) WHERE"
-                                + " user_id=? AND (?=0 OR user_id=?)",
+                        """
+                        UPDATE users
+                        SET name = ?, email = ?, role = ?, password = COALESCE(?, password)
+                        WHERE user_id = ? AND (? = 0 OR user_id = ?)
+                        """,
                         name,
                         email,
                         role,
@@ -141,7 +181,10 @@ public final class UserDao {
         try (var p =
                 Jdbc.statement(
                         c,
-                        "DELETE FROM users WHERE user_id=? AND (?=0 OR user_id=?)",
+                        """
+                        DELETE FROM users
+                        WHERE user_id = ? AND (? = 0 OR user_id = ?)
+                        """,
                         id,
                         scope,
                         scope)) {
@@ -154,8 +197,12 @@ public final class UserDao {
         try (var p =
                         Jdbc.statement(
                                 c,
-                                "SELECT user_id FROM users WHERE user_id=? AND (?=0 OR user_id=?)"
-                                        + " FOR UPDATE",
+                                """
+                                SELECT user_id
+                                FROM users
+                                WHERE user_id = ? AND (? = 0 OR user_id = ?) FOR
+                                UPDATE
+                                """,
                                 id,
                                 scope,
                                 scope);
@@ -170,8 +217,13 @@ public final class UserDao {
         try (var p =
                         Jdbc.statement(
                                 c,
-                                "SELECT user_id FROM users WHERE role='admin' ORDER BY user_id FOR"
-                                        + " UPDATE");
+                                """
+                                SELECT user_id
+                                FROM users
+                                WHERE role = 'admin'
+                                ORDER BY user_id FOR
+                                UPDATE
+                                """);
                 var r = p.executeQuery()) {
             while (r.next()) count++;
         }
@@ -184,7 +236,11 @@ public final class UserDao {
         try (var p =
                 Jdbc.statement(
                         c,
-                        "UPDATE users SET avg_cycle_length=?,avg_period_length=? WHERE user_id=?",
+                        """
+                        UPDATE users
+                        SET avg_cycle_length = ?, avg_period_length = ?
+                        WHERE user_id = ?
+                        """,
                         cycle,
                         period,
                         id)) {
@@ -197,12 +253,33 @@ public final class UserDao {
         try (var p =
                         Jdbc.statement(
                                 c,
-                                "SELECT (SELECT COUNT(*) FROM cycles WHERE user_id=u.user_id),"
-                                    + " (SELECT COUNT(*) FROM daily_logs WHERE user_id=u.user_id),"
-                                    + " (SELECT COUNT(*) FROM symptoms s JOIN daily_logs l ON"
-                                    + " s.log_id=l.log_id WHERE l.user_id=u.user_id), (SELECT"
-                                    + " COUNT(*) FROM cycle_predictions WHERE user_id=u.user_id)"
-                                    + " FROM users u WHERE u.user_id=? AND (?=0 OR u.user_id=?)",
+                                """
+                                SELECT
+                                    (
+                                        SELECT COUNT(*)
+                                        FROM cycles
+                                        WHERE user_id = u.user_id
+                                    ),
+                                    (
+                                        SELECT COUNT(*)
+                                        FROM daily_logs
+                                        WHERE user_id = u.user_id
+                                    ),
+                                    (
+                                        SELECT COUNT(*)
+                                        FROM symptoms s
+                                            JOIN daily_logs l
+                                                ON s.log_id = l.log_id
+                                        WHERE l.user_id = u.user_id
+                                    ),
+                                    (
+                                        SELECT COUNT(*)
+                                        FROM cycle_predictions
+                                        WHERE user_id = u.user_id
+                                    )
+                                FROM users u
+                                WHERE u.user_id = ? AND (? = 0 OR u.user_id = ?)
+                                """,
                                 id,
                                 scope,
                                 scope);

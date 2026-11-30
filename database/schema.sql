@@ -11,7 +11,7 @@ CREATE TABLE users (
     CHECK (avg_cycle_length IS NULL OR avg_cycle_length > 0),
     CHECK (avg_period_length IS NULL OR avg_period_length > 0),
     INDEX (created_at)
-)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 CREATE TABLE cycles (
     cycle_id INT PRIMARY KEY AUTO_INCREMENT,
@@ -25,7 +25,7 @@ CREATE TABLE cycles (
     INDEX (start_date),
     CHECK (period_end_date IS NULL OR period_end_date >= start_date),
     CHECK (cycle_length IS NULL OR cycle_length > 0)
-)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 CREATE TABLE daily_logs (
     log_id INT PRIMARY KEY AUTO_INCREMENT,
@@ -41,7 +41,7 @@ CREATE TABLE daily_logs (
     CHECK (flow_level IN ('none', 'light', 'medium', 'heavy')),
     CHECK (mood IN ('happy', 'calm', 'irritable', 'anxious', 'sad')),
     CHECK (pain_level BETWEEN 0 AND 10)
-)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 CREATE TABLE symptoms (
     symptom_id INT PRIMARY KEY AUTO_INCREMENT,
@@ -53,7 +53,7 @@ CREATE TABLE symptoms (
     INDEX (symptom_type, log_id),
     CHECK (symptom_type IN ('cramps', 'headache', 'bloating', 'fatigue', 'nausea', 'backache')),
     CHECK (severity BETWEEN 1 AND 5)
-)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 CREATE TABLE cycle_predictions (
     prediction_id INT PRIMARY KEY AUTO_INCREMENT,
@@ -69,4 +69,4 @@ CREATE TABLE cycle_predictions (
     CHECK (predicted_period_start > prediction_date),
     CHECK (predicted_period_end >= predicted_period_start),
     CHECK (confidence_range >= 0)
-)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;

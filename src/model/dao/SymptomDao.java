@@ -27,9 +27,13 @@ public final class SymptomDao {
         try (var p =
                         Jdbc.statement(
                                 c,
-                                "SELECT s.*,l.user_id FROM symptoms s JOIN daily_logs l ON"
-                                        + " l.log_id=s.log_id WHERE s.symptom_id=? AND (?=0 OR"
-                                        + " l.user_id=?)",
+                                """
+                                SELECT s.*, l.user_id
+                                FROM symptoms s
+                                    JOIN daily_logs l
+                                        ON l.log_id = s.log_id
+                                WHERE s.symptom_id = ? AND (? = 0 OR l.user_id = ?)
+                                """,
                                 id,
                                 scope,
                                 scope);
@@ -49,10 +53,16 @@ public final class SymptomDao {
         try (var p =
                         Jdbc.statement(
                                 c,
-                                "SELECT s.*,l.user_id FROM symptoms s JOIN daily_logs l ON"
-                                    + " l.log_id=s.log_id WHERE (?=0 OR l.user_id=?) AND (? IS NULL"
-                                    + " OR l.user_id=?) AND (? IS NULL OR s.symptom_type=?) ORDER"
-                                    + " BY s.symptom_id",
+                                """
+                                SELECT s.*, l.user_id
+                                FROM symptoms s
+                                    JOIN daily_logs l
+                                        ON l.log_id = s.log_id
+                                WHERE (? = 0 OR l.user_id = ?)
+                                    AND (? IS NULL OR l.user_id = ?)
+                                    AND (? IS NULL OR s.symptom_type = ?)
+                                ORDER BY s.symptom_id
+                                """,
                                 scope,
                                 scope,
                                 owner,
@@ -71,8 +81,12 @@ public final class SymptomDao {
         try (var p =
                 Jdbc.statement(
                         c,
-                        "INSERT INTO symptoms(log_id,symptom_type,severity) SELECT log_id,?,? FROM"
-                                + " daily_logs WHERE log_id=? AND (?=0 OR user_id=?)",
+                        """
+                        INSERT INTO symptoms (log_id, symptom_type, severity)
+                        SELECT log_id, ?, ?
+                        FROM daily_logs
+                        WHERE log_id = ? AND (? = 0 OR user_id = ?)
+                        """,
                         type,
                         severity,
                         log,
@@ -88,10 +102,15 @@ public final class SymptomDao {
         try (var p =
                 Jdbc.statement(
                         c,
-                        "UPDATE symptoms s JOIN daily_logs old_log ON old_log.log_id=s.log_id JOIN"
-                            + " daily_logs new_log ON new_log.log_id=? SET"
-                            + " s.log_id=?,s.symptom_type=?,s.severity=? WHERE s.symptom_id=? AND"
-                            + " (?=0 OR (old_log.user_id=? AND new_log.user_id=?))",
+                        """
+                        UPDATE symptoms s
+                        JOIN daily_logs old_log
+                            ON old_log.log_id = s.log_id
+                        JOIN daily_logs new_log
+                            ON new_log.log_id = ?
+                        SET s.log_id = ?, s.symptom_type = ?, s.severity = ?
+                        WHERE s.symptom_id = ? AND (? = 0 OR (old_log.user_id = ? AND new_log.user_id = ?))
+                        """,
                         log,
                         log,
                         type,
@@ -109,8 +128,13 @@ public final class SymptomDao {
         try (var p =
                 Jdbc.statement(
                         c,
-                        "DELETE s FROM symptoms s JOIN daily_logs l ON l.log_id=s.log_id WHERE"
-                                + " s.symptom_id=? AND (?=0 OR l.user_id=?)",
+                        """
+                        DELETE s
+                        FROM symptoms s
+                            JOIN daily_logs l
+                                ON l.log_id = s.log_id
+                        WHERE s.symptom_id = ? AND (? = 0 OR l.user_id = ?)
+                        """,
                         id,
                         scope,
                         scope)) {

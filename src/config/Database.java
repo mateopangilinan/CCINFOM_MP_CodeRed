@@ -18,14 +18,14 @@ public final class Database {
 
     public static Database load() {
         Properties p = new Properties();
-        Path file = Path.of("config/application.properties");
+        Path file = Path.of("src/config/application.properties");
         try {
             if (Files.exists(file))
                 try (InputStream in = Files.newInputStream(file)) {
                     p.load(in);
                 }
         } catch (IOException | IllegalArgumentException e) {
-            throw new AppException("Cannot read config/application.properties.");
+            throw new AppException("Cannot read src/config/application.properties.");
         }
         return new Database(
                 value(p, "CODE_RED_DB_URL", "db.url"),
@@ -46,7 +46,7 @@ public final class Database {
         if (url.isBlank() || user.isBlank())
             throw new AppException(
                     "Configure CODE_RED_DB_URL, CODE_RED_DB_USER and CODE_RED_DB_PASSWORD or"
-                            + " config/application.properties, then restart CODE RED.");
+                            + " src/config/application.properties, then restart CODE RED.");
         DriverManager.setLoginTimeout(5);
         return DriverManager.getConnection(url, user, password);
     }
