@@ -1,10 +1,4 @@
-
 /src/config/application.properties
-
 *.class
-
-/code-red.jar
-
 /database/DEMO_ACCOUNTS.md
-
 /database/README.md
